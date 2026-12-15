@@ -1,0 +1,25 @@
+name: Sync from Public Repo A
+
+on:
+  schedule:
+    - cron: '0 * * * *' # 매시 정각 자동 실행 (UTC 기준)
+  workflow_dispatch:    # 수동 실행 버튼 활성화
+
+permissions:
+  contents: write       # B 저장소에 푸시하기 위한 쓰기 권한
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo B
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Pull from Repo A and Push to B
+        run: |
+          git remote add source https://github.com
+          git fetch source
+          git reset —hard source/main
+          git push origin main —force
